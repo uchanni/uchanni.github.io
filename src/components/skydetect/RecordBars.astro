@@ -1,0 +1,28 @@
+---
+const rows = [
+  { label: '프레임마다 자동으로 찾아 연결', n: 92, on: false },
+  { label: '관제사가 지정한 뒤 추적', n: 196, on: true },
+];
+---
+<figure>
+  <p class="t">위치가 기록된 프레임 비율</p>
+  {rows.map((r) => (
+    <div class:list={['r', { on: r.on }]}>
+      <p><span>{r.label}</span><b class="num">{(r.n / 200) * 100}% <small>{r.n}/200프레임</small></b></p>
+      <div class="track"><i style={`width:${r.n / 2}%`}></i></div>
+    </div>
+  ))}
+  <figcaption>같은 원거리 새 영상 200프레임에서 비교했습니다. 기록이 얼마나 이어졌는지를 센 값이며, 기록한 위치가 정답과 맞는지나 분류가 맞는지를 뜻하지 않습니다.</figcaption>
+</figure>
+<style>
+  .t { font-weight: 600; }
+  .r { margin-top: 16px; }
+  .r p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+  b { font-size: 17px; font-weight: 600; }
+  .on b { color: var(--accent); }
+  small { font-size: 13px; font-weight: 500; color: var(--ink-3); }
+  .track { height: 12px; background: var(--surface); }
+  i { display: block; height: 100%; background: #b9c0c8; }
+  .on i { background: var(--accent); }
+  figcaption { margin-top: 14px; font-size: 13px; line-height: 1.7; color: var(--ink-3); }
+</style>

@@ -1,0 +1,57 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import FinanceQuery from './FinanceQuery.astro';
+interface Props { project: CollectionEntry<'projects'>; eager?: boolean }
+const { project, eager = false } = Astro.props;
+const d = project.data;
+const main = d.detail ? `/projects/${project.id}/` : d.links[0]?.href;
+---
+<article class="card" data-categories={d.categories.join(' ')}>
+  <div class:list={['media', d.coverFit]}>
+    {d.figure === 'finance-query' && <FinanceQuery />}
+    {d.cover && <Image src={d.cover} alt={d.coverAlt} widths={[526, 800, 1052].filter((w) => w <= d.cover!.width)} sizes="(max-width: 760px) 92vw, 526px" loading={eager ? 'eager' : 'lazy'} style={`object-position:${d.coverPosition}`} />}
+  </div>
+  <div class="body">
+    <p class="label">{d.coverLabel}</p>
+    <p class="meta"><span>{d.team}</span><span>{d.period}</span></p>
+    <h3>{main ? <a href={main}>{d.title}<span aria-hidden="true">↗</span></a> : <span class="plain">{d.title}</span>}</h3>
+    <p class="sub">{d.subtitle}</p>
+    <p class="desc">{d.summary}</p>
+    <p class="role"><b>맡은 일</b>{d.role}</p>
+    <p class="tech">{d.tech.join(' · ')}</p>
+    {d.result && <p class="result">{d.result}</p>}
+    <div class="cta">
+      {d.detail && <a href={main}>프로젝트 읽기 →</a>}
+      {!d.detail && d.links.map((l) => <a href={l.href}>{l.label} ↗</a>)}
+      {d.note && <span>{d.note}</span>}
+    </div>
+  </div>
+</article>
+<style>
+  .card { min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--line-2); border-radius: var(--radius); overflow: hidden; background: #fff; transition: border-color 0.15s; }
+  .card:hover { border-color: #9fc3e6; }
+  .card[hidden] { display: none; }
+  .media { height: 210px; background: var(--surface); display: flex; align-items: center; justify-content: center; }
+  .media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .media.contain { padding: 14px; }
+  .media.contain :global(img) { object-fit: contain; object-position: center !important; }
+  .body { padding: 12px 26px 24px; display: flex; flex-direction: column; flex: 1; }
+  .label, .meta { font-size: 12px; color: var(--ink-3); line-height: 1.6; }
+  .label { min-height: 1.6em; }
+  .meta { display: flex; justify-content: space-between; gap: 16px; margin-top: 14px; }
+  .meta span:last-child { white-space: nowrap; }
+  h3 { font-size: 23px; color: var(--accent); margin-top: 8px; }
+  h3 a { display: flex; justify-content: space-between; gap: 12px; }
+  h3 a span { font-weight: 400; }
+  .sub { margin-top: 8px; font-size: 15px; font-weight: 500; }
+  .desc { margin-top: 8px; font-size: 14px; color: var(--ink-3); }
+  .role { margin-top: 12px; font-size: 14px; }
+  .role b { color: var(--accent); font-weight: 500; margin-right: 10px; }
+  .tech { margin-top: 10px; font-size: 12.5px; color: var(--ink-3); }
+  .result { margin-top: 18px; font-size: 14px; margin-bottom: 16px; }
+  .cta { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--accent); }
+  .cta a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .cta span { color: var(--ink-3); }
+  @media (max-width: 480px) { .body { padding-inline: 20px; } .media { height: 180px; } }
+</style>

@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import a from '../../content/projects/skydetect/silhouette-a.png';
+import b from '../../content/projects/skydetect/silhouette-b.png';
+---
+<div class="quiz" data-block>
+  <p class="ask" id="quiz-q">둘 중 어느 쪽이 드론일까요?</p>
+  <div class="pair" role="group" aria-labelledby="quiz-q">
+    <button type="button" data-pick="a"><Image src={a} alt="멀리 찍혀 흐릿한 비행체 A" width={480} /><span>A<em> · 새</em></span></button>
+    <button type="button" data-pick="b"><Image src={b} alt="멀리 찍혀 흐릿한 비행체 B" width={480} /><span>B<em> · 드론</em></span></button>
+  </div>
+  <p class="answer" role="status">그림을 눌러 답을 골라 보세요.</p>
+  <noscript><p>B가 드론이고 A는 새입니다.</p></noscript>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('.quiz').forEach((root) => {
+    const out = root.querySelector('.answer')!;
+    root.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        root.dataset.done = '';
+        root.querySelectorAll('[data-pick]').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+        const right = btn.dataset.pick === 'b';
+        out.textContent = `${right ? '맞습니다.' : '아쉽습니다.'} B가 드론이고 A는 새입니다. 한 장의 정지 화면만으로는 확신하기 어렵습니다.`;
+      }),
+    );
+  });
+</script>
+<style>
+  .ask { font-weight: 600; font-size: 16px; }
+  .pair { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  button { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+  button :global(img) { width: 100%; border-radius: var(--radius); aspect-ratio: 3 / 2; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
+  button:hover :global(img), button[aria-pressed='true'] :global(img) { box-shadow: 0 0 0 2px var(--accent); }
+  span { display: block; margin-top: 8px; font-weight: 600; font-size: 14px; }
+  em { font-style: normal; visibility: hidden; }
+  .quiz[data-done] em { visibility: visible; }
+  .answer { margin-top: 4px; font-size: 14px; color: var(--ink-3); min-height: 1.8em; }
+</style>

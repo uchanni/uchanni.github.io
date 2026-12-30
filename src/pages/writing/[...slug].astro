@@ -1,0 +1,47 @@
+---
+/* 게시된 글이 없으면 목록과 메뉴를 만들지 않습니다. */
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+  if (posts.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { posts, post: undefined } },
+    ...posts.map((post) => ({ params: { slug: post.id }, props: { posts, post } })),
+  ];
+}
+interface Props { posts: CollectionEntry<'writing'>[]; post?: CollectionEntry<'writing'> }
+const { posts, post } = Astro.props;
+const Content = post ? (await render(post)).Content : null;
+const day = (d: Date) => d.toISOString().slice(0, 10);
+---
+<Base title={post?.data.title ?? '글'} description={post?.data.description ?? '만들고 시험하며 배운 내용을 기록합니다.'} type={post ? 'article' : 'website'}>
+  <div class="wrap page">
+    {post && Content ? (
+      <article>
+        <h1>{post.data.title}</h1>
+        <time datetime={day(post.data.date)}>{day(post.data.date)}</time>
+        <div class="post"><Content /></div>
+      </article>
+    ) : (
+      <>
+        <h1>글</h1>
+        <ul>{posts.map((p) => <li><time datetime={day(p.data.date)}>{day(p.data.date)}</time><h2><a href={`/writing/${p.id}/`}>{p.data.title}</a></h2><p>{p.data.description}</p></li>)}</ul>
+      </>
+    )}
+  </div>
+</Base>
+<style>
+  .page { padding-top: 64px; }
+  .page > * { max-width: 720px; }
+  h1 { font-size: 36px; }
+  time { color: var(--ink-3); font-size: 15px; }
+  ul { margin-top: 32px; display: grid; gap: 32px; }
+  h2 { font-size: 21px; }
+  .post { margin-top: 36px; }
+  .post :global(* + *) { margin-top: 18px; }
+  .post :global(h2) { margin-top: 48px; font-size: 24px; }
+  .post :global(pre) { overflow-x: auto; padding: 16px; font-size: 14px; }
+</style>

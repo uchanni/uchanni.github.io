@@ -1,0 +1,86 @@
+---
+import data from '../../data/tracks.json';
+const color = (k: string) => (k === 'drone' ? 'var(--drone)' : 'var(--bird)');
+const line = (pts: number[][]) => pts.map(([, x, y]) => `${x},${y}`).join(' ');
+---
+<figure class="track" data-tracks={JSON.stringify(data)}>
+  <svg viewBox="-20 170 1320 380" role="img" aria-label="한 화면에서 기록한 세 경로. 새 두 마리는 3–4초 만에 화면을 길게 가로지르고, 드론은 8초 동안 가운데 좁은 범위에서 움직인다.">
+    {data.tracks.map((t) => {
+      const last = t.points[t.points.length - 1];
+      return (
+        <g style={`--c:${color(t.kind)}`}>
+          <polyline class="ghost" points={line(t.points)} />
+          <polyline class="live" points={line(t.points)} />
+          <circle r="8" cx={last[1]} cy={last[2]} />
+        </g>
+      );
+    })}
+  </svg>
+  <div class="bar" hidden>
+    <button type="button">경로 재생</button>
+    <input type="range" min="0" max={data.duration} step="0.05" value={data.duration} aria-label="재생 시점(초)" />
+    <output class="num">{data.duration.toFixed(1)}초</output>
+  </div>
+  <ul>{data.tracks.map((t) => <li style={`--c:${color(t.kind)}`}>{t.label}</li>)}</ul>
+  <figcaption>같은 장면에서 추적기가 실제로 기록한 약 8초의 좌표입니다. 그림을 위해 5프레임마다 한 점씩 표시했고 값은 바꾸지 않았습니다.</figcaption>
+</figure>
+<script>
+  type Track = { points: [number, number, number][] };
+  document.querySelectorAll<HTMLElement>('[data-tracks]').forEach((root) => {
+    const { tracks, duration } = JSON.parse(root.dataset.tracks!) as { tracks: Track[]; duration: number };
+    const groups = [...root.querySelectorAll('svg g')];
+    const bar = root.querySelector<HTMLElement>('.bar')!;
+    const button = bar.querySelector('button')!;
+    const range = bar.querySelector('input')!;
+    const out = bar.querySelector('output')!;
+    let raf = 0;
+    bar.hidden = false;
+
+    const draw = (t: number) => {
+      tracks.forEach((track, i) => {
+        const seen = track.points.filter((p) => p[0] <= t);
+        const dot = groups[i].querySelector('circle')!;
+        groups[i].querySelector('.live')!.setAttribute('points', seen.map((p) => `${p[1]},${p[2]}`).join(' '));
+        dot.style.display = seen.length ? '' : 'none';
+        if (seen.length) {
+          const [, x, y] = seen[seen.length - 1];
+          dot.setAttribute('cx', String(x));
+          dot.setAttribute('cy', String(y));
+        }
+      });
+      range.value = String(t);
+      range.setAttribute('aria-valuetext', `${t.toFixed(1)}초`);
+      out.textContent = `${t.toFixed(1)}초`;
+    };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; button.textContent = '경로 재생'; };
+    button.addEventListener('click', () => {
+      if (raf) return stop();
+      const from = Number(range.value) >= duration - 0.05 ? 0 : Number(range.value);
+      const start = performance.now();
+      button.textContent = '일시정지';
+      const tick = (now: number) => {
+        const t = Math.min(duration, Math.max(from, from + (now - start) / 1000));
+        draw(t);
+        if (t < duration) raf = requestAnimationFrame(tick);
+        else stop();
+      };
+      raf = requestAnimationFrame(tick);
+    });
+    range.addEventListener('input', () => { const t = Number(range.value); stop(); draw(t); });
+  });
+</script>
+<style>
+  svg { width: 100%; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--radius); }
+  polyline { fill: none; stroke: var(--c); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+  .ghost { opacity: 0.16; }
+  circle { fill: var(--c); stroke: #fff; stroke-width: 3; }
+  .bar { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
+  .bar[hidden] { display: none; }
+  .bar button { border: 1px solid var(--line-2); border-radius: var(--radius); background: #fff; color: var(--accent); padding: 5px 14px; font-size: 13.5px; font-weight: 600; min-width: 92px; cursor: pointer; }
+  .bar button:hover { border-color: var(--accent); }
+  input { flex: 1; min-width: 0; accent-color: var(--accent); height: 28px; }
+  output { font-size: 14px; min-width: 3.2em; text-align: right; }
+  ul { display: flex; gap: 20px; margin-top: 12px; font-size: 13px; font-weight: 500; }
+  li::before { content: ''; display: inline-block; width: 18px; height: 4px; margin-right: 8px; vertical-align: middle; background: var(--c); }
+  figcaption { margin-top: 8px; font-size: 13px; line-height: 1.7; color: var(--ink-3); }
+</style>

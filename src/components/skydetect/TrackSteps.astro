@@ -1,0 +1,42 @@
+---
+/* 궤적을 만드는 네 단계. 사진은 캡스톤 발표자료에서 가져왔고 2, 4번은 설명용 도식입니다. */
+import { Image } from 'astro:assets';
+import t1 from '../../content/projects/skydetect/track-1.png';
+import t3 from '../../content/projects/skydetect/track-3.png';
+const steps = [
+  { t: '대상 지정', s: '관심 영역(ROI)', d: '관제사가 첫 화면에서 대상을 상자로 한 번 지정합니다.', w: '자동 검출기는 10–30픽셀 대상을 자주 놓쳤습니다.', img: t1 },
+  { t: '점 추적', s: 'Shi-Tomasi · KLT', d: '상자 안에서 고른 특징점이 다음 프레임의 어디로 갔는지 찾습니다.', w: '' },
+  { t: '같은 대상 확인', s: '앞뒤 검증 · 외형 비교', d: '점을 거꾸로 추적해 제자리로 돌아오는지, 처음과 생김새가 비슷한지 봅니다.', w: '확인하지 않으면 배경에 옮겨 붙어도 좌표는 계속 나옵니다.', img: t3 },
+  { t: '흔들림 보정', s: '배경 RANSAC 변환', d: '배경이 움직인 만큼을 대상 좌표에서 뺍니다.', w: '보정하지 않으면 멈춘 대상도 움직인 것처럼 기록됩니다.' },
+];
+---
+<ol data-block>
+  {steps.map((s, i) => (
+    <li>
+      <div class="pic">
+        {s.img && <Image src={s.img} alt="" width={608} />}
+        {i === 1 && <svg viewBox="0 0 200 60" aria-hidden="true"><rect x="55" y="7" width="90" height="46" fill="none" stroke="#b4bcc5" stroke-dasharray="4 3" />{[[68, 21], [94, 30], [118, 19], [80, 43], [110, 43]].map(([x, y]) => <g><circle cx={x} cy={y} r="3" /><path d={`M${x} ${y}l13 -5`} /></g>)}</svg>}
+        {i === 3 && <svg viewBox="0 0 200 60" aria-hidden="true"><path class="raw" d="M20 38L35 26L48 45L63 20L77 42L92 18L107 40L122 16L136 36L150 14L164 34L180 14" /><path class="fix" d="M20 38L180 20" /></svg>}
+      </div>
+      <b>{i + 1}. {s.t}</b>
+      <small>{s.s}</small>
+      <p>{s.d}</p>
+      {s.w && <p class="why">{s.w}</p>}
+    </li>
+  ))}
+</ol>
+<style>
+  ol { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  li { border: 1px solid var(--line-2); border-radius: var(--radius); padding: 14px 18px 16px; }
+  .pic { height: 78px; margin: -14px -18px 12px; border-radius: var(--radius) var(--radius) 0 0; background: var(--surface); overflow: hidden; }
+  .pic :global(img), svg { width: 100%; height: 100%; object-fit: cover; }
+  circle { fill: var(--accent); }
+  path { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+  .raw { stroke: #b4bcc5; }
+  .fix { stroke-width: 2.5; }
+  b { font-weight: 600; }
+  small { margin-left: 8px; font-size: 13px; color: var(--ink-3); }
+  p { font-size: 14px; line-height: 1.7; margin-top: 4px; }
+  .why { color: var(--ink-3); font-size: 13px; }
+  @media (max-width: 560px) { ol { grid-template-columns: 1fr; } }
+</style>

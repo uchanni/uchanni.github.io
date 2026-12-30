@@ -1,0 +1,56 @@
+:root {
+  --ink: #24272b;
+  --ink-2: #51575f;
+  --ink-3: #686d73;
+  --line: #e5e7e9;
+  --line-2: #dce0e4;
+  --surface: #fafbfc;
+  --paper: #fff;
+  --accent: #0b66c3;
+  --accent-soft: #e4effa;
+  --drone: #c8420c;
+  --bird: #0b66c3;
+  --wrap: 1080px;
+  --gutter: 24px;
+  --header: 84px;
+  --radius: 6px;
+  --font: 'Manrope Variable', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header) + 24px); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.8;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3, h4 { line-height: 1.5; letter-spacing: -0.02em; font-weight: 600; }
+img, svg, video { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+.wrap { width: 100%; max-width: calc(var(--wrap) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 16px; top: -60px; z-index: 20; background: var(--accent); color: #fff; padding: 8px 14px; }
+.skip:focus { top: 12px; }
+.num { font-variant-numeric: tabular-nums; }
+.small { font-size: 13px; line-height: 1.7; color: var(--ink-3); }
+.text-link { color: var(--accent); font-size: 14px; border-bottom: 1px solid #bcd6ef; padding-bottom: 2px; }
+.text-link:hover { border-color: var(--accent); }
+.link-row { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+
+@media (max-width: 760px) { :root { --gutter: 20px; --header: 68px; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

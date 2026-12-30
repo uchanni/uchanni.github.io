@@ -1,0 +1,71 @@
+---
+import { getCollection } from 'astro:content';
+import { site } from '../data/site';
+const hasWriting = (await getCollection('writing', ({ data }) => !data.draft)).length > 0;
+const nav = [
+  { id: 'projects', label: '프로젝트' },
+  { id: 'research', label: '연구' },
+  { id: 'awards', label: '수상' },
+  { id: 'activities', label: '활동' },
+  { id: 'education', label: '학력' },
+  { id: 'contact', label: '연락처' },
+];
+const inProject = Astro.url.pathname.startsWith('/projects/');
+---
+<header>
+  <div class="wrap bar">
+    <a class="name" href="/">{site.name}<small>{site.role}</small></a>
+    <button type="button" aria-expanded="false" aria-controls="nav" hidden>메뉴</button>
+    <nav id="nav" aria-label="주요 메뉴">
+      {nav.map((n) => <a href={`/#${n.id}`} data-nav={n.id} aria-current={inProject && n.id === 'projects' ? 'true' : undefined}>{n.label}</a>)}
+      {hasWriting && <a href="/writing/">글</a>}
+    </nav>
+  </div>
+</header>
+<script>
+  const header = document.querySelector('header')!;
+  const button = header.querySelector('button')!;
+  header.classList.add('js');
+  button.hidden = false;
+  const toggle = (open: boolean) => button.setAttribute('aria-expanded', String(open));
+  button.addEventListener('click', () => toggle(button.getAttribute('aria-expanded') !== 'true'));
+  header.querySelector('nav')!.addEventListener('click', () => toggle(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') { toggle(false); button.focus(); } });
+
+  // 메인 페이지에서 지금 보는 구역을 메뉴에 표시
+  if (location.pathname === '/') {
+    const links = [...header.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
+    const update = () => {
+      let now = '';
+      for (const a of links) if (document.getElementById(a.dataset.nav!)!.getBoundingClientRect().top < innerHeight * 0.4) now = a.dataset.nav!;
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) now = 'contact';
+      links.forEach((a) => (a.dataset.nav === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    };
+    addEventListener('scroll', update, { passive: true });
+    update();
+  }
+</script>
+<style>
+  header { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .bar { min-height: var(--header); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .name { font-weight: 700; font-size: 28px; letter-spacing: -0.03em; white-space: nowrap; }
+  small { margin-left: 14px; font-weight: 500; font-size: 16px; color: var(--ink-2); letter-spacing: 0; }
+  nav { display: flex; gap: 4px; margin-right: -10px; }
+  nav a { padding: 7px 11px; font-size: 17px; font-weight: 600; border-radius: var(--radius); white-space: nowrap; }
+  nav a:hover { color: var(--accent); }
+  nav a[aria-current] { background: var(--accent-soft); color: var(--accent); }
+  button { display: none; }
+  @media (max-width: 860px) {
+    small { font-size: 13px; margin-left: 9px; }
+    .name { font-size: 23px; }
+    .bar { flex-wrap: wrap; gap: 0 20px; padding-block: 12px; }
+    button { display: block; border: 0; background: none; padding: 8px 0 8px 12px; font-weight: 600; font-size: 16px; cursor: pointer; }
+    button[hidden] { display: none; }
+    button::after { content: '＋'; margin-left: 6px; color: var(--accent); }
+    button[aria-expanded='true']::after { content: '－'; }
+    nav { flex-basis: 100%; flex-wrap: wrap; margin: 6px -8px 4px; }
+    nav { gap: 0; }
+    nav a { font-size: 15px; padding-inline: 8px; }
+    .js button[aria-expanded='false'] + nav { display: none; }
+  }
+</style>

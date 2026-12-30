@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import presentation from '../../content/projects/skydetect/photo-presentation.jpg';
+import award from '../../content/projects/skydetect/photo-award.jpg';
+import booth from '../../content/projects/skydetect/photo-booth.jpg';
+import demo from '../../content/projects/skydetect/photo-demo.jpg';
+const photos = [
+  { src: presentation, alt: '화면 앞에서 발표하는 SkyDetect 팀', text: '캡스톤 페스티벌 우수작품 발표 심사' },
+  { src: award, alt: '우수상 상장 판을 든 SkyDetect 팀. 가운데가 정유찬', text: '캡스톤 페스티벌 우수상 수상, 가운데가 정유찬' },
+  { src: booth, alt: 'SkyDetect 간판과 포스터가 걸린 전시 부스', text: '공학페스티벌 전시 부스' },
+  { src: demo, alt: '노트북과 모니터에서 실행 중인 SkyDetect', text: '부스에서 실행한 추적 화면' },
+];
+---
+<div class="photos" data-block>
+  {photos.map((p) => <figure><Image src={p.src} alt={p.alt} width={Math.min(840, p.src.width)} /><figcaption class="small">{p.text}</figcaption></figure>)}
+</div>
+<style>
+  .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .photos :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: center 30%; border-radius: var(--radius); }
+  figcaption { margin-top: 8px; }
+  @media (max-width: 480px) { .photos { grid-template-columns: 1fr; } }
+</style>

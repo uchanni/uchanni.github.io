@@ -1,0 +1,14 @@
+---
+import { Image } from 'astro:assets';
+import frame from '../../content/projects/skydetect/far-frame.png';
+import zoom from '../../content/projects/skydetect/far-zoom.png';
+---
+<figure>
+  <div><Image src={frame} alt="바다 위 넓은 하늘에서 빨간 상자로 표시된 아주 작은 비행체" width={703} /><Image src={zoom} alt="같은 비행체를 확대한 흐릿한 모습" width={396} /></div>
+  <figcaption class="small">1280×720 원본 화면과, 빨간 상자 안의 가로 20픽셀 비행체를 확대한 모습</figcaption>
+</figure>
+<style>
+  div { display: grid; grid-template-columns: 703fr 396fr; gap: 12px; }
+  div :global(img) { width: 100%; border-radius: var(--radius); }
+  figcaption { margin-top: 8px; }
+</style>

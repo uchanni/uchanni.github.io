@@ -1,0 +1,37 @@
+---
+/* 상세 페이지의 한 단락. id와 title은 왼쪽 목차에도 쓰입니다. */
+interface Props { id: string; title: string }
+const { id, title } = Astro.props;
+---
+<section id={id} aria-labelledby={`${id}-h`}>
+  <h2 id={`${id}-h`}>{title}</h2>
+  <div class="prose"><slot /></div>
+</section>
+<style>
+  section { padding-bottom: 38px; margin-bottom: 40px; border-bottom: 1px solid var(--line); }
+  section:last-child { border: 0; margin: 0; }
+  h2 { font-size: 23px; font-weight: 600; color: var(--accent); }
+  .prose { margin-top: 14px; }
+  .prose > :global(* + *) { margin-top: 14px; }
+  .prose > :global(h3) { margin-top: 32px; font-size: 16px; }
+  .prose > :global(h3 + *) { margin-top: 8px; }
+  .prose > :global(figure), .prose > :global([data-block]) { margin-block: 22px; }
+  .prose :global(p > a), .prose :global(td a) { color: var(--accent); border-bottom: 1px solid #bcd6ef; }
+  .prose :global(p > a:hover), .prose :global(td a:hover) { border-color: var(--accent); }
+  .prose > :global(ul) { padding-left: 18px; list-style: disc; color: var(--ink-2); display: grid; gap: 4px; }
+  .prose > :global(ul li::marker) { color: var(--accent); }
+  .prose > :global(ul strong) { font-weight: 600; color: var(--ink); }
+  .prose > :global(table) { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.7; margin-block: 20px; border-top: 1px solid var(--line-2); }
+  .prose :global(th), .prose :global(td) { text-align: left; vertical-align: top; padding: 10px 18px 10px 0; border-bottom: 1px solid var(--line); }
+  .prose :global(thead th) { font-size: 12.5px; color: var(--ink-3); font-weight: 500; }
+  .prose :global(td:first-child) { min-width: 140px; }
+  @media (max-width: 560px) {
+    .prose > :global(table), .prose > :global(table tbody), .prose > :global(table tr), .prose > :global(table td) { display: block; }
+    .prose > :global(table thead) { display: none; }
+    .prose > :global(table tr) { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .prose > :global(table td) { border: 0; padding: 1px 0; }
+    .prose > :global(table td:first-child) { font-weight: 600; }
+    .prose > :global(table td[data-label]:not(:first-child)) { display: grid; grid-template-columns: 112px 1fr; gap: 12px; }
+    .prose > :global(table td[data-label]:not(:first-child))::before { content: attr(data-label); color: var(--ink-3); font-size: 13px; }
+  }
+</style>

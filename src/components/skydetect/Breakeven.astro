@@ -1,0 +1,31 @@
+---
+/* 사업 계획의 가정: 연 고정비 1억 3,200만 원, 현장 한 곳의 연 기여액 2,000만 원 */
+const FIXED = 13200;
+const BASE = 2000;
+---
+<div class="be" data-block data-fixed={FIXED}>
+  <label for="be-range">현장 한 곳에서 1년에 남는 금액 <b class="num" data-each>{BASE.toLocaleString('ko-KR')}만 원</b></label>
+  <input id="be-range" type="range" min="1000" max="4000" step="100" value={BASE} />
+  <p class="out">손익분기 <b class="num" data-count>{Math.ceil(FIXED / BASE)}곳</b></p>
+  <p class="cap">연 고정비 1억 3,200만 원(세 명 인건비와 서버·운영비)을 나눈 계산입니다. 기본값 2,000만 원은 사업 계획에서 둔 가정이며 실제 계약 금액이 아닙니다.</p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('.be').forEach((root) => {
+    const input = root.querySelector('input')!;
+    const update = () => {
+      const each = Number(input.value);
+      root.querySelector('[data-each]')!.textContent = `${each.toLocaleString('ko-KR')}만 원`;
+      root.querySelector('[data-count]')!.textContent = `${Math.ceil(Number(root.dataset.fixed) / each)}곳`;
+    };
+    input.addEventListener('input', update);
+    update();
+  });
+</script>
+<style>
+  .be { padding: 24px; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--radius); }
+  label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+  input { width: 100%; margin-top: 12px; height: 28px; accent-color: var(--accent); }
+  .out { margin-top: 6px; }
+  .out b { font-size: 26px; font-weight: 600; color: var(--accent); margin-left: 6px; }
+  .cap { margin-top: 8px; font-size: 13px; line-height: 1.7; color: var(--ink-3); }
+</style>
